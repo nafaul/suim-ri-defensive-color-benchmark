@@ -1,0 +1,6 @@
+variant,loss,n_seeds,auprc_mean,auprc_sd,empty_img_any_fp_mean,empty_img_any_fp_sd,empty_px_fpr_mean,empty_px_fpr_sd
+raw,BCE,5,0.8540,0.0057,0.308,0.043,0.0470,0.0061
+clahe,BCE,5,0.8603,0.0061,0.269,0.045,0.0406,0.0033
+def_a050,BCE,5,0.8464,0.0121,0.296,0.032,0.0414,0.0047
+defensive,BCE,5,0.8270,0.0145,0.312,0.037,0.0461,0.0070
+grayworld,BCE,3,0.8352,0.0048,0.308,0.019,0.0501,0.0092
