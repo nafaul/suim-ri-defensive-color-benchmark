@@ -1,0 +1,5 @@
+latih,clahe,defensive,grayworld,raw
+clahe,0.6845,0.5506,0.5505,0.5944
+defensive,0.609,0.6203,0.6096,0.6312
+grayworld,0.6256,0.638,0.633,0.6551
+raw,0.6388,0.6457,0.6386,0.6689

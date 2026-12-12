@@ -1,0 +1,74 @@
+{
+ "tanggal": "2026-11-27 09:00",
+ "gpu": "Tesla T4",
+ "torch": "2.14.1+cu130",
+ "smp": "0.6.0",
+ "input_wh": [
+  320,
+  256
+ ],
+ "arsitektur": "Unet",
+ "encoder": "tu-mobilenetv3_large_100 (pretrained ImageNet)",
+ "epoch_maks": 40,
+ "patience": 10,
+ "batch": 16,
+ "optimizer": "AdamW wd=1e-4, lr decoder 1e-3, lr encoder 3e-4, cosine",
+ "amp_fp16": true,
+ "loss_configs": {
+  "BCE": {},
+  "BCE+Dice": {
+   "dice": true
+  },
+  "Focal+Dice": {
+   "focal": true,
+   "dice": true
+  },
+  "Focal+Dice+Boundary": {
+   "focal": true,
+   "dice": true,
+   "boundary": true
+  },
+  "Focal+DiceB": {
+   "focal": true,
+   "dice": true,
+   "dice_mode": "batch"
+  },
+  "Focal+DiceB+Boundary": {
+   "focal": true,
+   "dice": true,
+   "dice_mode": "batch",
+   "boundary": true
+  },
+  "BCE+Boundary": {
+   "boundary": true
+  },
+  "Focal+Dice+Boundary_w0.1": {
+   "focal": true,
+   "dice": true,
+   "boundary": true,
+   "w_bd_max": 0.1
+  },
+  "Focal+Dice+Boundary_w0.5": {
+   "focal": true,
+   "dice": true,
+   "boundary": true,
+   "w_bd_max": 0.5
+  }
+ },
+ "focal_gamma": 2.0,
+ "boundary_w_maks": 0.3,
+ "boundary_ramp_epoch": 20,
+ "augmentasi": "flip horizontal, scale-crop 1.0-1.5; tanpa color jitter",
+ "loss_terpilih": "BCE",
+ "seed": [
+  42,
+  43,
+  44
+ ],
+ "n_train": 1220,
+ "n_val": 305,
+ "n_test": 110,
+ "audit_dataset_dijalankan": false,
+ "jumlah_trainval_dibuang": 0,
+ "split_train_val": "acak per gambar (audit belum dijalankan)"
+}
