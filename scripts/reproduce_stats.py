@@ -3,11 +3,12 @@
 import os
 import numpy as np
 import pandas as pd
-from scipy.stats import ttest_rel, wilcoxon
+from scipy.stats import t as t_dist, ttest_rel, wilcoxon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_CSV = os.path.join(ROOT, "results", "results.csv")
 PER_IMAGE_DIR = os.path.join(ROOT, "results", "per_image")
+CROSS_EVAL_PER_SEED_CSV = os.path.join(ROOT, "results", "report_assets", "cross_eval_per_seed.csv")
 
 
 def holm_adjust(pvals):
@@ -48,7 +49,13 @@ def main():
             diff = sub[metric].to_numpy() - raw_s[metric].to_numpy()
             t_res = ttest_rel(sub[metric], raw_s[metric])
             w_res = wilcoxon(sub[metric], raw_s[metric])
-            print(f"{var:10s} | {metric:8s} | mean_diff={diff.mean():+.4f} | t={t_res.statistic:+.4f} (p={t_res.pvalue:.4f}) | exact_W_p={w_res.pvalue:.4f}")
+            se = diff.std(ddof=1) / np.sqrt(len(diff))
+            ci_lo, ci_hi = t_dist.interval(0.95, df=len(diff) - 1, loc=diff.mean(), scale=se)
+            print(
+                f"{var:10s} | {metric:8s} | mean_diff={diff.mean():+.4f} "
+                f"(95% CI [{ci_lo:+.4f}, {ci_hi:+.4f}]) | "
+                f"t={t_res.statistic:+.4f} (p={t_res.pvalue:.4f}) | exact_W_p={w_res.pvalue:.4f}"
+            )
 
     print("\n=== Per-Image Paired Wilcoxon Tests (5-Seed Averaged Predictions, Holm-Corrected) ===")
     for metric in ["iou", "bf1"]:
@@ -64,6 +71,16 @@ def main():
         out = pd.DataFrame(rows)
         out["p_holm"] = holm_adjust(out["p_raw"].to_numpy())
         print(out.round(4).to_string(index=False))
+
+    if os.path.exists(CROSS_EVAL_PER_SEED_CSV):
+        ce = pd.read_csv(CROSS_EVAL_PER_SEED_CSV)
+        order = ["raw", "clahe", "grayworld", "defensive"]
+        print("\n=== Cross-Variant Transfer Matrix (All Seeds: 5s raw/clahe/defensive, 3s grayworld) ===")
+        mat_all = ce.pivot_table(index="latih", columns="uji", values="IoU", aggfunc="mean").loc[order, order]
+        print(mat_all.round(4).to_string())
+        print("\n=== Cross-Variant Transfer Matrix (Matched 3 Seeds: 42-44) ===")
+        mat_3s = ce[ce["seed"].isin([42, 43, 44])].pivot_table(index="latih", columns="uji", values="IoU", aggfunc="mean").loc[order, order]
+        print(mat_3s.round(4).to_string())
 
 
 if __name__ == "__main__":
